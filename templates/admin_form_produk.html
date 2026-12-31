@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-2xl mx-auto bg-white border border-gray-300 rounded-lg p-6">
+  <h2 class="text-xl font-bold mb-5">{{ mode }} Produk</h2>
+
+  <form method="POST" enctype="multipart/form-data" class="grid md:grid-cols-3 gap-6">
+    <div class="flex flex-col items-center gap-3">
+      <div class="w-full h-40 bg-gray-200 rounded flex items-center justify-center overflow-hidden">
+        {% if produk and produk['Gambar'] %}
+          <img id="previewImg" src="{{ url_for('static', filename='uploads/' + produk['Gambar']) }}" alt="Preview Gambar" class="w-full h-full object-cover">
+          <span id="previewText" class="text-xs text-gray-500 hidden">Preview Gambar</span>
+        {% else %}
+          <img id="previewImg" src="" alt="Preview Gambar" class="w-full h-full object-cover hidden">
+          <span id="previewText" class="text-xs text-gray-500">Preview Gambar</span>
+        {% endif %}
+      </div>
+
+      <label for="inputGambar" class="cursor-pointer bg-gray-800 text-white text-xs px-4 py-2 rounded hover:bg-gray-900">
+        Upload Gambar
+      </label>
+      <input id="inputGambar" type="file" name="gambar" accept="image/*"
+             class="block w-full text-[11px] text-gray-600 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:bg-gray-200 file:text-gray-800">
+      <span id="namaFileGambar" class="text-[11px] text-gray-500 break-all text-center">
+        {{ produk['Gambar'] if produk and produk['Gambar'] else 'Belum ada file dipilih' }}
+      </span>
+    </div>
+
+    <div class="md:col-span-2 space-y-4">
+      <div>
+        <label class="block text-sm font-medium mb-1">Nama Produk</label>
+        <input type="text" name="nama_produk" value="{{ produk['NamaProduk'] if produk else '' }}"
+               placeholder="Masukkan nama produk" required
+               class="w-full border border-gray-300 rounded px-3 py-2 text-sm">
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Harga</label>
+        <div class="flex">
+          <span class="inline-flex items-center px-3 border border-r-0 border-gray-300 bg-gray-100 rounded-l text-sm">Rp</span>
+          <input type="number" name="harga" value="{{ produk['Harga']|int if produk else '' }}"
+                 placeholder="Masukkan harga" required min="0"
+                 class="w-full border border-gray-300 rounded-r px-3 py-2 text-sm">
+        </div>
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Deskripsi</label>
+        <textarea name="deskripsi" rows="4" placeholder="Masukkan deskripsi produk"
+                  class="w-full border border-gray-300 rounded px-3 py-2 text-sm">{{ produk['Deskripsi'] if produk else '' }}</textarea>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <a href="{{ url_for('admin_produk') }}" class="border border-gray-300 px-5 py-2 rounded text-sm hover:bg-gray-100">
+          Batal
+        </a>
+        <button type="submit" class="bg-gray-800 text-white px-5 py-2 rounded text-sm font-semibold hover:bg-gray-900">
+          Simpan
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+  const inputGambar = document.getElementById('inputGambar');
+  const previewImg = document.getElementById('previewImg');
+  const previewText = document.getElementById('previewText');
+  const namaFileGambar = document.getElementById('namaFileGambar');
+
+  inputGambar.addEventListener('change', function () {
+    const file = this.files && this.files[0];
+    if (!file) return;
+    namaFileGambar.textContent = file.name;
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      previewImg.src = e.target.result;
+      previewImg.classList.remove('hidden');
+      if (previewText) previewText.classList.add('hidden');
+    };
+    reader.readAsDataURL(file);
+  });
+</script>
+{% endblock %}
