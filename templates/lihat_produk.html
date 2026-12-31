@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="bg-white border border-gray-300 rounded-lg p-6">
+  <div class="grid md:grid-cols-2 gap-6 items-start">
+    <div class="bg-gray-200 rounded-lg h-72 flex items-center justify-center overflow-hidden">
+      {% if produk.Gambar %}
+        <img src="{{ url_for('static', filename='uploads/' + produk.Gambar) }}" alt="{{ produk.NamaProduk }}" class="w-full h-full object-cover">
+      {% else %}
+        <span class="text-gray-500">Gambar Produk</span>
+      {% endif %}
+    </div>
+
+    <div>
+      <h2 class="text-2xl font-bold mb-2">{{ produk.NamaProduk }}</h2>
+      <p class="text-xl font-bold text-gray-900 mb-2">Rp {{ "{:,.0f}".format(produk.Harga).replace(',', '.') }}</p>
+      <p class="text-sm text-yellow-600 mb-4">★★★★★ (4.8)</p>
+
+      <div class="mb-6">
+        <h3 class="font-semibold text-sm mb-1">Deskripsi Produk</h3>
+        <p class="text-sm text-gray-600 whitespace-pre-line">{{ produk.Deskripsi or 'Tidak ada deskripsi.' }}</p>
+      </div>
+
+      <!-- Form Pesan Produk -->
+      <form method="POST" action="{{ url_for('lihat_produk', produk_id=produk.ProdukID) }}" class="flex items-center gap-3">
+        <div class="flex items-center border border-gray-300 rounded">
+          <button type="button" onclick="ubahQty(-1)" class="px-3 py-2 hover:bg-gray-100">-</button>
+          <input id="jumlah" type="number" name="jumlah" value="1" min="1" class="w-12 text-center py-2 focus:outline-none">
+          <button type="button" onclick="ubahQty(1)" class="px-3 py-2 hover:bg-gray-100">+</button>
+        </div>
+        <button type="submit" class="bg-gray-800 text-white px-6 py-2.5 rounded font-semibold hover:bg-gray-900">
+          Pesan
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  function ubahQty(delta) {
+    const input = document.getElementById('jumlah');
+    let val = parseInt(input.value) || 1;
+    val = Math.max(1, val + delta);
+    input.value = val;
+  }
+</script>
+{% endblock %}

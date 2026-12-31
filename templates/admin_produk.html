@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="bg-white border border-gray-300 rounded-lg overflow-hidden grid md:grid-cols-4 min-h-[420px]">
+  <!-- Sidebar Admin sesuai wireframe -->
+  <aside class="bg-gray-50 border-r border-gray-200 p-4 space-y-2 text-sm">
+    <a href="{{ url_for('admin_produk') }}" class="block px-3 py-2 rounded bg-gray-800 text-white font-medium">Produk</a>
+    <a href="{{ url_for('admin_pesanan') }}" class="block px-3 py-2 rounded hover:bg-gray-200">Pesanan</a>
+    <a href="{{ url_for('admin_logout') }}" class="block px-3 py-2 rounded text-red-600 hover:bg-red-50">Logout</a>
+  </aside>
+
+  <!-- Konten Utama -->
+  <section class="md:col-span-3 p-5">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-xl font-bold">Kelola Produk</h2>
+      <a href="{{ url_for('admin_tambah_produk') }}" class="bg-gray-800 text-white px-4 py-2 rounded text-sm hover:bg-gray-900">
+        + Tambah Produk
+      </a>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm border-collapse">
+        <thead>
+          <tr class="border-b bg-gray-50 text-left">
+            <th class="py-2 px-3">Gambar</th>
+            <th class="py-2 px-3">Nama</th>
+            <th class="py-2 px-3">Harga</th>
+            <th class="py-2 px-3 text-right">Aksi</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y">
+          {% for p in produk_list %}
+            <tr>
+              <td class="py-2 px-3">
+                <div class="w-12 h-12 bg-gray-200 rounded overflow-hidden flex items-center justify-center">
+                  {% if p.Gambar %}
+                    <img src="{{ url_for('static', filename='uploads/' + p.Gambar) }}" class="w-full h-full object-cover">
+                  {% else %}
+                    <span class="text-[10px] text-gray-500">Foto</span>
+                  {% endif %}
+                </div>
+              </td>
+              <td class="py-2 px-3 font-medium">{{ p.NamaProduk }}</td>
+              <td class="py-2 px-3">Rp {{ "{:,.0f}".format(p.Harga).replace(',', '.') }}</td>
+              <td class="py-2 px-3 text-right space-x-2">
+                <a href="{{ url_for('admin_ubah_produk', produk_id=p.ProdukID) }}" class="text-blue-600 hover:underline">Ubah</a>
+                <form method="POST" action="{{ url_for('admin_hapus_produk', produk_id=p.ProdukID) }}" class="inline"
+                      onsubmit="return confirm('Yakin ingin menghapus produk ini?')">
+                  <button type="submit" class="text-red-600 hover:underline">Hapus</button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr>
+              <td colspan="4" class="py-4 text-center text-gray-500">Belum ada produk.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

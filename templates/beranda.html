@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="bg-white border border-gray-300 rounded-lg p-5">
+  <!-- Form Cari Produk -->
+  <form method="GET" action="{{ url_for('beranda') }}" class="mb-5 flex gap-2">
+    <input type="text" name="q" value="{{ query }}" placeholder="Cari produk..."
+           class="flex-1 border border-gray-300 rounded-full px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-700">
+    <button type="submit" class="bg-gray-800 text-white px-5 py-2 rounded-full text-sm">Cari</button>
+  </form>
+
+  <!-- Banner Placeholder sesuai wireframe -->
+  <div class="bg-gray-200 rounded-lg h-40 flex items-center justify-center text-gray-500 mb-6">
+    <span class="font-medium">Selamat Datang di E-Market</span>
+  </div>
+
+  <!-- Produk Terbaru -->
+  <div class="flex justify-between items-center mb-3">
+    <h3 class="font-bold text-lg">Produk Terbaru</h3>
+    {% if query %}
+      <a href="{{ url_for('beranda') }}" class="text-xs underline text-gray-600">Reset Pencarian</a>
+    {% endif %}
+  </div>
+
+  <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+    {% for p in produk_list %}
+      <div class="border border-gray-200 rounded-lg p-3 flex flex-col">
+        <div class="bg-gray-200 rounded h-32 mb-3 overflow-hidden flex items-center justify-center">
+          {% if p.Gambar %}
+            <img src="{{ url_for('static', filename='uploads/' + p.Gambar) }}" alt="{{ p.NamaProduk }}" class="w-full h-full object-cover">
+          {% else %}
+            <span class="text-gray-400 text-xs">Tidak ada gambar</span>
+          {% endif %}
+        </div>
+        <h4 class="font-semibold text-sm mb-1">{{ p.NamaProduk }}</h4>
+        <p class="text-sm font-bold mb-3">Rp {{ "{:,.0f}".format(p.Harga).replace(',', '.') }}</p>
+        <a href="{{ url_for('lihat_produk', produk_id=p.ProdukID) }}"
+           class="mt-auto text-center bg-gray-800 text-white py-1.5 rounded text-sm hover:bg-gray-900">
+          Lihat Produk
+        </a>
+      </div>
+    {% else %}
+      <p class="text-sm text-gray-500 col-span-full">Produk tidak ditemukan.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

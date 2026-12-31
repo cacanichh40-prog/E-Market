@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="bg-white border border-gray-300 rounded-lg overflow-hidden grid md:grid-cols-4 min-h-[420px]">
+  <aside class="bg-gray-50 border-r border-gray-200 p-4 space-y-2 text-sm">
+    <a href="{{ url_for('admin_produk') }}" class="block px-3 py-2 rounded hover:bg-gray-200">Produk</a>
+    <a href="{{ url_for('admin_pesanan') }}" class="block px-3 py-2 rounded bg-gray-800 text-white font-medium">Pesanan</a>
+    <a href="{{ url_for('admin_logout') }}" class="block px-3 py-2 rounded text-red-600 hover:bg-red-50">Logout</a>
+  </aside>
+
+  <section class="md:col-span-3 p-5">
+    <h2 class="text-xl font-bold mb-4">Daftar Pesanan</h2>
+    <table class="w-full text-sm border-collapse">
+      <thead>
+        <tr class="border-b bg-gray-50 text-left">
+          <th class="py-2 px-3">ID</th>
+          <th class="py-2 px-3">Pembeli</th>
+          <th class="py-2 px-3">Produk</th>
+          <th class="py-2 px-3">Jumlah</th>
+          <th class="py-2 px-3">Total Harga</th>
+          <th class="py-2 px-3">Tanggal</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y">
+        {% for ps in pesanan_list %}
+          <tr>
+            <td class="py-2 px-3">#{{ ps.PesananID }}</td>
+            <td class="py-2 px-3">{{ ps.pembeli.Nama }}</td>
+            <td class="py-2 px-3">{{ ps.produk.NamaProduk }}</td>
+            <td class="py-2 px-3">{{ ps.Jumlah }}</td>
+            <td class="py-2 px-3">Rp {{ "{:,.0f}".format(ps.TotalHarga).replace(',', '.') }}</td>
+            <td class="py-2 px-3">{{ ps.TanggalPesan.strftime('%d/%m/%Y %H:%M') }}</td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6" class="py-4 text-center text-gray-500">Belum ada pesanan masuk.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-2xl mx-auto bg-white border border-gray-300 rounded-lg p-6">
+  <h2 class="text-xl font-bold mb-4">Keranjang Belanja</h2>
+
+  {% if pesanan_list %}
+    <div class="divide-y">
+      {% for item in pesanan_list %}
+        <div class="py-4 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-16 h-16 bg-gray-200 rounded overflow-hidden flex items-center justify-center">
+              {% if item.produk.Gambar %}
+                <img src="{{ url_for('static', filename='uploads/' + item.produk.Gambar) }}" class="w-full h-full object-cover">
+              {% else %}
+                <span class="text-[10px] text-gray-500">Foto</span>
+              {% endif %}
+            </div>
+            <div>
+              <h4 class="font-semibold text-sm">{{ item.produk.NamaProduk }}</h4>
+              <p class="text-sm text-gray-600">Rp {{ "{:,.0f}".format(item.produk.Harga).replace(',', '.') }}</p>
+              <p class="text-xs text-gray-400">Subtotal: Rp {{ "{:,.0f}".format(item.TotalHarga).replace(',', '.') }}</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <form method="POST" action="{{ url_for('ubah_jumlah_pesanan', pesanan_id=item.PesananID) }}" class="flex items-center border rounded">
+              <button name="aksi" value="kurang" class="px-2.5 py-1 hover:bg-gray-100">-</button>
+              <span class="px-3 text-sm">{{ item.Jumlah }}</span>
+              <button name="aksi" value="tambah" class="px-2.5 py-1 hover:bg-gray-100">+</button>
+            </form>
+            <form method="POST" action="{{ url_for('hapus_pesanan', pesanan_id=item.PesananID) }}">
+              <button type="submit" class="text-red-600 text-sm hover:underline">Hapus</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="border-t pt-4 mt-4 flex justify-between items-center font-bold text-lg">
+      <span>Total:</span>
+      <span>Rp {{ "{:,.0f}".format(grand_total).replace(',', '.') }}</span>
+    </div>
+
+    {% if not session.get('pesanan_selesai') %}
+    <form method="POST" action="{{ url_for('checkout_pesanan') }}" class="mt-4">
+      <button type="submit" class="w-full bg-gray-800 text-white py-2.5 rounded font-semibold hover:bg-gray-900">
+        Pesan Sekarang
+      </button>
+    </form>
+    {% endif %}
+
+  {% else %}
+    <p class="text-sm text-gray-500">Keranjang pesanan Anda masih kosong.</p>
+    <a href="{{ url_for('beranda') }}" class="inline-block mt-3 text-sm underline">Mulai belanja</a>
+  {% endif %}
+</div>
+{% endblock %}
